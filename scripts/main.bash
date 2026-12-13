@@ -15,12 +15,20 @@ scripts_path=$(dirname "${BASH_SOURCE[0]}") # Path to the scripts folder
 cd "$scripts_path/.." # navigate to root of ros2 project. It is the directory where you can see src,build,install,log in a ros2 project.
 . ./scripts/config.bash # imports menu function
 
+
+#===========================================================================
+#===================== Insstall dependencies project =========================
+#============================================================================
+if [[ "$INSTALL_DEPENDENCIES" = true ]]; then
+  # ========== Install the dependencies and build ros2 packages properly. ======
+  sudo apt update && rosdep update && rosdep install --from-paths src --ignore-src -y 
+fi
+
+
 #===========================================================================
 #===================== Build project =========================
 #============================================================================
 if [[ "$BUILD_PROJECT" = true ]]; then
-  # ========== Install the dependencies and build ros2 packages properly. ======
-  sudo apt update && rosdep update && rosdep install --from-paths src --ignore-src -y 
   # # ========== Build ROS2 packages ===============
   colcon build  --base-path "./src" --symlink-install  --cmake-args "-DCMAKE_BUILD_TYPE=$BUILD_TYPE"
 fi

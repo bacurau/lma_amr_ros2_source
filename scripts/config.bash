@@ -11,10 +11,11 @@ scripts_path=$(dirname "${BASH_SOURCE[0]}") # Path to the scripts folder
 . $scripts_path/signal_handler.bash # imports menu function
 trap Handler SIGINT
 
+export INSTALL_DEPENDENCIES=false # true: updates the system, updates rosdep and install ros2 dependencies.
 export BUILD_PROJECT=true # true: builds ros2 project | false: does not build ros2 project
 export RUN_PROJECT=true # true: runs ros2 project with a launch file | false: does not run the ros2 project
 export USE_SIMULATION=true # true: runs project with a gazebo simulation | false: runs project with the real robot.
-export BUILD_MICROROS=true # true: build and configurate micro-ROS for communication with stm32board| false: will not build and configurate the micro-ROS,
+export BUILD_MICROROS=false # true: build and configurate micro-ROS for communication with stm32board| false: will not build and configurate the micro-ROS,
 # however, if this was already done before, the micro-ROS communication will probably work after the ros2 launch.
 
 export BUILD_TYPE="Release"

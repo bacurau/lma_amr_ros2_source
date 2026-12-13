@@ -74,7 +74,7 @@ fi
 # === Creates a tmux session and splits screen in two terminal, one for playing the bag and the other for executing the ros2 project 
 tmux new-session -d -s $session_name
 tmux split-window -h
-tmux send-keys -t $session_name:0.1 "./main.bash; sleep 5; exit 0" ENTER
-tmux send-keys -t $session_name:0.0 "ros2 bag play $bag_name ${topics_string_command[*]} -p; sleep 5; exit 0" ENTER
+tmux send-keys -t $session_name:0.0 "./main.bash; sleep 5; exit 0" ENTER
+tmux send-keys -t $session_name:0.1 "ros2 bag play $bag_name ${topics_string_command[*]} -p; sleep 5; exit 0" ENTER
 tmux attach -t $session_name
 
