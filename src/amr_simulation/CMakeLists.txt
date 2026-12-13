@@ -34,7 +34,7 @@ target_compile_features(${EXECUTABLE_NAME} PUBLIC c_std_99 cxx_std_17)  # Requir
 install(TARGETS ${EXECUTABLE_NAME}
   DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY models scenarios worlds launch rviz
+install(DIRECTORY models scenarios worlds launch rviz config
   DESTINATION share/${PROJECT_NAME}
 )
 

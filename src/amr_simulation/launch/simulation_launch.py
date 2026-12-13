@@ -7,7 +7,7 @@ from launch.substitutions import PathJoinSubstitution,FindExecutable
 from launch_ros.substitutions import FindPackageShare
 from launch.event_handlers import OnProcessExit,OnExecutionComplete
 from launch.actions import RegisterEventHandler
-
+import os
 # This launch was based on the launch present at the link https://gazebosim.org/docs/harmonic/ros2_launch_gazebo/
 
 def generate_launch_description():
@@ -105,18 +105,24 @@ def generate_launch_description():
     #====================================Bridging and remapping Gazebo topics to ROS 2=================================
     #==================================================================================================================
 
+    simulation_pkg = get_package_share_directory('amr_simulation')
+
     # https://github.com/gazebosim/ros_gz/blob/jazzy/ros_gz_bridge/README.md
     # https://github.com/gazebosim/ros_gz/pull/826 to override the frame_id.
     ros2_gazebo_bridge_node = Node(
             package='ros_gz_bridge',
             executable='parameter_bridge',
-            arguments=['/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
-                        '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
-                        '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
-                        '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
-                        '/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
-                        '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU'
-                         ],
+            # arguments=['/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            #             '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+            #             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            #             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+            #             '/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
+            #             '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU'
+            #              ],
+            parameters=[
+            {
+                'config_file': os.path.join(simulation_pkg, 'config', 'gz_sim_bridge.yaml')
+            }],
             output='screen',
         )
     
