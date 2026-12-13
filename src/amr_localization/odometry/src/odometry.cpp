@@ -156,8 +156,8 @@ void Odometry::publish(const rclcpp::Time & now)
   // TODO: Find more accurate covariance.
 
 
-  odom_msg->twist.covariance[0] = 1e-2;
-  odom_msg->twist.covariance[35] = 0.005;
+  odom_msg->twist.covariance[0] = this->ChangeCovarianceValuesOfXLinearVelocity(odom_msg->twist.twist.linear.x);
+  odom_msg->twist.covariance[35] = this->ChangeCovarianceValues(odom_msg->twist.twist.angular.z);
 
   geometry_msgs::msg::TransformStamped odom_tf;
 
@@ -284,3 +284,52 @@ void Odometry::liberate_imu_bias_calculation(double diff_joint_positions_left_wh
 
 
 // }
+
+
+
+double Odometry::ChangeCovarianceValues(const double angular_Z_velocity){
+  static double angular_z_velocity_window_sum = 0;
+  static std::deque<double>z_angular_velocity_queue_for_variance;
+  z_angular_velocity_queue_for_variance.push_back(angular_Z_velocity);
+  int queue_size = z_angular_velocity_queue_for_variance.size();
+  if(queue_size>VARIANCE_WINDOW_SIZE){
+    angular_z_velocity_window_sum-=z_angular_velocity_queue_for_variance.front();
+    z_angular_velocity_queue_for_variance.pop_front();
+  }
+  angular_z_velocity_window_sum+=angular_Z_velocity;
+  double mean = angular_z_velocity_window_sum/queue_size;
+
+  // sum of 0 to N of (xi - mean)^2
+  double angular_velocity_z_variance = 0;
+  if(queue_size>1){
+    for (int z: z_angular_velocity_queue_for_variance){
+      angular_velocity_z_variance+= (z-mean)*(z-mean);
+    }
+    angular_velocity_z_variance/=(queue_size);
+  }
+  return angular_velocity_z_variance;
+}
+
+
+double Odometry::ChangeCovarianceValuesOfXLinearVelocity(const double x_linear_velocity){
+  static double x_linear_velocity_window_sum = 0;
+  static std::deque<double>x_linear_velocity_queue_for_variance;
+  x_linear_velocity_queue_for_variance.push_back(x_linear_velocity);
+  int queue_size = x_linear_velocity_queue_for_variance.size();
+  if(queue_size>VARIANCE_WINDOW_SIZE){
+    x_linear_velocity_window_sum-=x_linear_velocity_queue_for_variance.front();
+    x_linear_velocity_queue_for_variance.pop_front();
+  }
+  x_linear_velocity_window_sum+=x_linear_velocity;
+  double mean = x_linear_velocity_window_sum/queue_size;
+
+  // sum of 0 to N of (xi - mean)^2
+  double x_linear_velocity_variance = 0;
+  if(queue_size>1){
+    for (int vx: x_linear_velocity_queue_for_variance){
+      x_linear_velocity_variance+= (vx-mean)*(vx-mean);
+    }
+    x_linear_velocity_variance/=(queue_size);
+  }
+  return x_linear_velocity_variance;
+}

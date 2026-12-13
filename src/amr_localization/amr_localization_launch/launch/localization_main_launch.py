@@ -59,8 +59,8 @@ def generate_launch_description():
     main_launch_description.add_action(autostart)
     main_launch_description.add_action(odometry_launch_file)
     main_launch_description.add_action(imu_cov_node)
-   # main_launch_description.add_action(ekf_node)
-    main_launch_description.add_action(ekf_node_gps)
+    main_launch_description.add_action(ekf_node)
+    #main_launch_description.add_action(ekf_node_gps)
 
     
     return main_launch_description

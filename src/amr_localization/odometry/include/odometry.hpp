@@ -30,6 +30,7 @@
 #include <memory>
 
 #define WINDOW_TO_CHECK_IF_THE_ROBOT_IS_NOT_MOVING 4
+#define VARIANCE_WINDOW_SIZE 4
 // imu is at 400 hz and odometry is at 40 hz (microros sends joints positions every 25 ms).
 // Detection of stopped movement for 0.1 seconds.
 // 40*0.1 = 4. This is the window size.
@@ -54,7 +55,8 @@ class Odometry : public rclcpp::Node
   void joint_state_callback(const sensor_msgs::msg::JointState::SharedPtr joint_state_msg);
   void publish(const rclcpp::Time & now);
   void liberate_imu_bias_calculation(double diff_joint_positions_left_wheel, double diff_joint_positions_right_wheel);
-  
+  double ChangeCovarianceValues(double angular_Z_velocity);
+  double ChangeCovarianceValuesOfXLinearVelocity(const double x_linear_velocity);
   
   //================================== Publihers ==================================//
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_; /*!< publisher for topic "odom", with qos 5*/
@@ -110,6 +112,7 @@ class Odometry : public rclcpp::Node
   std::array<double,3> robot_pose_; /*!<Is the robot pose. <br> robot_pose_[0]: position in the x axis,<br>robot_pose_[1]: position in the y axis,<br>robot_pose_[2]: yaw angle (spin around the z axis) */
   std::array<double,3> robot_vel_; /*!<Is the robot velocity. <br> robot_vel_[0]: velocity in the x axis,<br>robot_vel_[1]: velocity in the y axis,<br>robot_vel_[2]: yaw angle velocity (spin around the z axis)*/
   std::array<double, 2> last_joint_positions = {0.0f, 0.0f};
+
 };
 } // scooby
 } // lma

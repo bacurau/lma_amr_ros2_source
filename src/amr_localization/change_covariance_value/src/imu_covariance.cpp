@@ -9,7 +9,7 @@ ImuCovariance::ImuCovariance(): rclcpp::Node("imu_covariance_calculator_node"){
   this->subscriber_imu_from_sensor = this->create_subscription<sensor_msgs::msg::Imu>(
     "/imu/data", rclcpp::SensorDataQoS(), std::bind(&ImuCovariance::ProcessImuMsg,this, std::placeholders::_1));
   this->publisher_imu_with_changed_covariance_values = create_publisher<sensor_msgs::msg::Imu>("new_imu_data",rclcpp::SensorDataQoS());
-  this->publisher_odom_from_imu = create_publisher<nav_msgs::msg::Odometry>("odom_from_imu",rclcpp::SensorDataQoS());
+ // this->publisher_odom_from_imu = create_publisher<nav_msgs::msg::Odometry>("odom_from_imu",rclcpp::SensorDataQoS());
 
   this->param_subscriber_for_start_bias_calculation_for_imu = std::make_shared<rclcpp::ParameterEventHandler>(this);
   bias_parameter_call_back_handle = this->param_subscriber_for_start_bias_calculation_for_imu->add_parameter_callback("odometry.start_bias_calculation_for_imu",
@@ -21,7 +21,7 @@ ImuCovariance::ImuCovariance(): rclcpp::Node("imu_covariance_calculator_node"){
 void ImuCovariance::ProcessImuMsg(sensor_msgs::msg::Imu::SharedPtr imu_msg_from_sensor ){
   ChangeCovarianceValues(imu_msg_from_sensor);
   RemoveBias_and_Drift(imu_msg_from_sensor);
-  CalculateImuPose(imu_msg_from_sensor);
+  //CalculateImuPose(imu_msg_from_sensor);
   auto imu_msg = std::make_unique<sensor_msgs::msg::Imu>(*imu_msg_from_sensor);
   imu_msg->header.stamp = this->get_clock()->now();
   publisher_imu_with_changed_covariance_values->publish(std::move(imu_msg));
@@ -75,53 +75,53 @@ void ImuCovariance::RemoveBias_and_Drift(sensor_msgs::msg::Imu::SharedPtr imu_ms
 
 
 
-void ImuCovariance::CalculateImuPose(const sensor_msgs::msg::Imu::SharedPtr imu_msg_from_sensor){
+// void ImuCovariance::CalculateImuPose(const sensor_msgs::msg::Imu::SharedPtr imu_msg_from_sensor){
   
-  // angular velocity from imu is in radian/s  
-  rclcpp::Time time = imu_msg_from_sensor->header.stamp;
-  //double bias = -0.05;
-  current_x_linear_acceleration = imu_msg_from_sensor->linear_acceleration.x;
-  current_yaw_rate = imu_msg_from_sensor->angular_velocity.z;
-  auto duration = rclcpp::Duration::from_nanoseconds(time.nanoseconds() - last_time.nanoseconds());
-  double delta_t =  duration.seconds();
+//   // angular velocity from imu is in radian/s  
+//   rclcpp::Time time = imu_msg_from_sensor->header.stamp;
+//   //double bias = -0.05;
+//   current_x_linear_acceleration = imu_msg_from_sensor->linear_acceleration.x;
+//   current_yaw_rate = imu_msg_from_sensor->angular_velocity.z;
+//   auto duration = rclcpp::Duration::from_nanoseconds(time.nanoseconds() - last_time.nanoseconds());
+//   double delta_t =  duration.seconds();
 
-  current_x_linear_acceleration = std::abs(current_x_linear_acceleration) > 0.05?current_x_linear_acceleration:0.0;
-  current_yaw_rate = std::abs(current_yaw_rate)>0.010?current_yaw_rate:0.0;
+//   current_x_linear_acceleration = std::abs(current_x_linear_acceleration) > 0.05?current_x_linear_acceleration:0.0;
+//   current_yaw_rate = std::abs(current_yaw_rate)>0.010?current_yaw_rate:0.0;
 
-  if(last_time.nanoseconds() > 0){
-    current_x_linear_velocity = previous_x_linear_velocity + current_x_linear_acceleration*delta_t;
-    current_x_linear_velocity = std::abs(current_x_linear_velocity)>0.0010?current_x_linear_velocity:0.0;
-    current_yaw_angle =  std::fmod(current_yaw_angle + current_yaw_rate*delta_t,2.0*PI);
-    double delta_s = previous_x_linear_velocity*delta_t + (current_x_linear_acceleration*delta_t*delta_t)*0.5; // s = s_i +v_i*t + (a*t^2)/2
-    x_pose += -cos(current_yaw_angle)* delta_s;
-    y_pose += sin(current_yaw_angle)* delta_s;
+//   if(last_time.nanoseconds() > 0){
+//     current_x_linear_velocity = previous_x_linear_velocity + current_x_linear_acceleration*delta_t;
+//     current_x_linear_velocity = std::abs(current_x_linear_velocity)>0.0010?current_x_linear_velocity:0.0;
+//     current_yaw_angle =  std::fmod(current_yaw_angle + current_yaw_rate*delta_t,2.0*PI);
+//     double delta_s = previous_x_linear_velocity*delta_t + (current_x_linear_acceleration*delta_t*delta_t)*0.5; // s = s_i +v_i*t + (a*t^2)/2
+//     x_pose += -cos(current_yaw_angle)* delta_s;
+//     y_pose += sin(current_yaw_angle)* delta_s;
 
-    auto odometry_msg_from_imu = std::make_unique<nav_msgs::msg::Odometry>();
-    odometry_msg_from_imu->header.frame_id = "odom_frame";
-    odometry_msg_from_imu->child_frame_id  = "Base_Link";
-    odometry_msg_from_imu->header.stamp = time;
-    odometry_msg_from_imu->pose.pose.position.x = x_pose;
-    odometry_msg_from_imu->pose.pose.position.y = y_pose;
-    odometry_msg_from_imu->pose.pose.position.z = 0.0;
+//     auto odometry_msg_from_imu = std::make_unique<nav_msgs::msg::Odometry>();
+//     odometry_msg_from_imu->header.frame_id = "odom_frame";
+//     odometry_msg_from_imu->child_frame_id  = "Base_Link";
+//     odometry_msg_from_imu->header.stamp = time;
+//     odometry_msg_from_imu->pose.pose.position.x = x_pose;
+//     odometry_msg_from_imu->pose.pose.position.y = y_pose;
+//     odometry_msg_from_imu->pose.pose.position.z = 0.0;
 
-    tf2::Quaternion q;
-    q.setRPY(0.0, 0.0, current_yaw_angle);
+//     tf2::Quaternion q;
+//     q.setRPY(0.0, 0.0, current_yaw_angle);
 
-    odometry_msg_from_imu->pose.pose.orientation.x = q.x();
-    odometry_msg_from_imu->pose.pose.orientation.y = q.y();
-    odometry_msg_from_imu->pose.pose.orientation.z = q.z();
-    odometry_msg_from_imu->pose.pose.orientation.w = q.w();
+//     odometry_msg_from_imu->pose.pose.orientation.x = q.x();
+//     odometry_msg_from_imu->pose.pose.orientation.y = q.y();
+//     odometry_msg_from_imu->pose.pose.orientation.z = q.z();
+//     odometry_msg_from_imu->pose.pose.orientation.w = q.w();
 
-    odometry_msg_from_imu->twist.twist.linear.x  = current_x_linear_velocity;
-    odometry_msg_from_imu->twist.twist.linear.y  = previous_x_linear_velocity;
-    odometry_msg_from_imu->twist.twist.angular.z = current_yaw_rate;
-    odometry_msg_from_imu->twist.twist.angular.y = current_x_linear_acceleration;
+//     odometry_msg_from_imu->twist.twist.linear.x  = current_x_linear_velocity;
+//     odometry_msg_from_imu->twist.twist.linear.y  = previous_x_linear_velocity;
+//     odometry_msg_from_imu->twist.twist.angular.z = current_yaw_rate;
+//     odometry_msg_from_imu->twist.twist.angular.y = current_x_linear_acceleration;
 
-    publisher_odom_from_imu->publish(std::move(odometry_msg_from_imu));
-  }
-  previous_x_linear_velocity = current_x_linear_velocity;
-  last_time = time;
-}
+//     publisher_odom_from_imu->publish(std::move(odometry_msg_from_imu));
+//   }
+//   previous_x_linear_velocity = current_x_linear_velocity;
+//   last_time = time;
+// }
 /*
 
   Description:  This function is called when there is an update in the parameter odometry.start_bias_calculation_for_imu. 
